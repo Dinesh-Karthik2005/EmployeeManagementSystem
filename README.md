@@ -136,3 +136,13 @@ Developed as a portfolio project to demonstrate Python backend development, data
 ## Author
 
 **Python Backend Development Portfolio Project**
+
+## Screenshots
+
+### Dashboard - View 1
+
+![Dashboard 1](screenshots/dashboard1.png)
+
+### Dashboard - View 2
+
+![Dashboard 2](screenshots/dashboard2.png)
