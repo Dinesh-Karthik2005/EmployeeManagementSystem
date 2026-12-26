@@ -1,0 +1,85 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Edit Attendance</h2>
+        <p class="text-muted">Update employee attendance details.</p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+
+                <!-- CSRF Security Token -->
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Employee</label>
+                    <input type="text" class="form-control"
+                           value="{{ attendance.first_name }} {{ attendance.last_name }}"
+                           disabled>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Attendance Date</label>
+                    <input type="text" class="form-control"
+                           value="{{ attendance.attendance_date }}"
+                           disabled>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Check In</label>
+                        <input type="time" name="check_in"
+                               class="form-control"
+                               value="{{ attendance.check_in or '' }}">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Check Out</label>
+                        <input type="time" name="check_out"
+                               class="form-control"
+                               value="{{ attendance.check_out or '' }}">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Attendance Status</label>
+                    <select name="status" class="form-select" required>
+                        {% for status in ['Present', 'Absent', 'Late', 'Half Day'] %}
+                        <option value="{{ status }}"
+                            {% if attendance.status == status %}selected{% endif %}>
+                            {{ status }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Update Attendance
+                </button>
+
+                <a href="{{ url_for('attendance') }}"
+                   class="btn btn-secondary ms-2">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

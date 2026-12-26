@@ -1,0 +1,11 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+reset_admin_password.py
+.vscode/
+.idea/
+.vscode/
+.idea/
+test_employee.py
+test_crud.py

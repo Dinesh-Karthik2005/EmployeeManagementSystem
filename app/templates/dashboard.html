@@ -1,0 +1,392 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Employee Management System{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+    <!-- Dashboard Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 class="fw-bold text-dark">Employee Dashboard</h2>
+            <p class="text-muted mb-0">
+                Welcome to your Employee Management System.
+            </p>
+        </div>
+
+        <a href="{{ url_for('employees') }}" class="btn btn-primary mt-2">
+            + Add / Manage Employees
+        </a>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Total Employees</p>
+                    <h2 class="fw-bold text-primary">{{ total_employees }}</h2>
+                    <p class="small text-muted mb-0">Registered employee records</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Total Departments</p>
+                    <h2 class="fw-bold text-success">{{ total_departments }}</h2>
+                    <p class="small text-muted mb-0">Available company departments</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <p class="text-muted mb-2">Pending Leave Requests</p>
+                    <h2 class="fw-bold text-warning">{{ total_pending_leaves }}</h2>
+                    <p class="small text-muted mb-0">Leave applications awaiting approval</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Reports and Analytics -->
+    <h4 class="fw-bold mb-3">Reports & Analytics</h4>
+
+    <div class="row g-4 mb-4">
+
+        <!-- Employee Distribution Chart -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-1">Employee Distribution</h5>
+                    <p class="text-muted small mb-3">
+                        Department-wise employee statistics
+                    </p>
+
+                    <div style="height: 320px;">
+                        <canvas id="departmentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Department Summary -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-1">Department Summary</h5>
+                    <p class="text-muted small mb-3">
+                        Number of employees in each department
+                    </p>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Department</th>
+                                    <th class="text-end">Employees</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in employee_distribution %}
+                                <tr>
+                                    <td>{{ item.department_name }}</td>
+                                    <td class="text-end fw-bold">
+                                        {{ item.employee_count }}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted">
+                                        No departments available.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance Statistics Chart -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-1">Attendance Statistics</h5>
+                    <p class="text-muted small mb-3">
+                        Employee attendance status overview
+                    </p>
+
+                    <div style="height: 320px;">
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leave Status Analytics Chart -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-1">Leave Status Analytics</h5>
+                    <p class="text-muted small mb-3">
+                        Overview of pending, approved and rejected leave requests
+                    </p>
+
+                    <div style="height: 320px;">
+                        <canvas id="leaveChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Management Modules -->
+    <h4 class="fw-bold mb-3">Management Modules</h4>
+
+    <div class="row g-4">
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold">Employee Management</h5>
+                    <p class="text-muted small">
+                        Add, view, update and manage employee records.
+                    </p>
+                    <a href="{{ url_for('employees') }}"
+                       class="btn btn-outline-primary w-100">
+                        Manage Employees
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold">Department Management</h5>
+                    <p class="text-muted small">
+                        Create and organize company departments.
+                    </p>
+                    <a href="{{ url_for('departments') }}"
+                       class="btn btn-outline-success w-100">
+                        Manage Departments
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold">Attendance Management</h5>
+                    <p class="text-muted small">
+                        Record and manage employee attendance.
+                    </p>
+                    <a href="{{ url_for('attendance') }}"
+                       class="btn btn-outline-info w-100">
+                        Manage Attendance
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold">Leave Management</h5>
+                    <p class="text-muted small">
+                        Review, approve and reject leave requests.
+                    </p>
+                    <a href="{{ url_for('leaves') }}"
+                       class="btn btn-outline-warning w-100">
+                        Manage Leaves
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+    // EMPLOYEE DISTRIBUTION CHART
+
+    const departmentData = {{ employee_distribution | tojson }};
+
+    const departmentLabels = departmentData.map(
+        item => item.department_name
+    );
+
+    const employeeCounts = departmentData.map(
+        item => Number(item.employee_count)
+    );
+
+    const departmentCanvas = document.getElementById("departmentChart");
+
+    if (departmentCanvas) {
+        new Chart(departmentCanvas, {
+            type: "doughnut",
+            data: {
+                labels: departmentLabels,
+                datasets: [{
+                    label: "Employees",
+                    data: employeeCounts,
+                    backgroundColor: [
+                        "#0d6efd",
+                        "#198754",
+                        "#ffc107",
+                        "#dc3545",
+                        "#6f42c1",
+                        "#0dcaf0"
+                    ],
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ": " +
+                                    context.parsed + " employees";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+
+    // ATTENDANCE STATISTICS CHART
+
+    const attendanceData = {{ attendance_summary | tojson }};
+
+    const attendanceLabels = attendanceData.map(
+        item => item.status
+    );
+
+    const attendanceCounts = attendanceData.map(
+        item => Number(item.attendance_count)
+    );
+
+    const attendanceCanvas = document.getElementById("attendanceChart");
+
+    if (attendanceCanvas) {
+        new Chart(attendanceCanvas, {
+            type: "bar",
+            data: {
+                labels: attendanceLabels,
+                datasets: [{
+                    label: "Attendance Records",
+                    data: attendanceCounts,
+                    backgroundColor: [
+                        "#198754",
+                        "#dc3545",
+                        "#ffc107",
+                        "#0d6efd"
+                    ],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+
+    // LEAVE STATUS ANALYTICS CHART
+
+    const leaveData = {{ leave_summary | tojson }};
+
+    const leaveLabels = leaveData.map(
+        item => item.status
+    );
+
+    const leaveCounts = leaveData.map(
+        item => Number(item.leave_count)
+    );
+
+    const leaveCanvas = document.getElementById("leaveChart");
+
+    if (leaveCanvas) {
+        new Chart(leaveCanvas, {
+            type: "doughnut",
+            data: {
+                labels: leaveLabels,
+                datasets: [{
+                    label: "Leave Requests",
+                    data: leaveCounts,
+                    backgroundColor: [
+                        "#ffc107",
+                        "#198754",
+                        "#dc3545"
+                    ],
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ": " +
+                                    context.parsed + " requests";
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+</script>
+
+{% endblock %}
