@@ -9,3 +9,5 @@ reset_admin_password.py
 .idea/
 test_employee.py
 test_crud.py
+.coverage
+htmlcov/
