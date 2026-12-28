@@ -1,4 +1,6 @@
 
+import re
+
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -18,6 +20,42 @@ class User(UserMixin):
 
     def is_admin(self):
         return self.role == "Admin"
+
+
+def validate_user_details(username, password, role):
+
+    if not isinstance(username, str):
+        raise ValueError("Username must be text.")
+
+    username = username.strip()
+
+    if not 3 <= len(username) <= 50:
+        raise ValueError("Username must be between 3 and 50 characters.")
+
+    if not re.fullmatch(r"[A-Za-z0-9_]+", username):
+        raise ValueError(
+            "Username can contain only letters, numbers and underscores."
+        )
+
+    if not isinstance(password, str):
+        raise ValueError("Password must be text.")
+
+    if not 12 <= len(password) <= 128:
+        raise ValueError("Password must be between 12 and 128 characters.")
+
+    if not re.search(r"[A-Z]", password):
+        raise ValueError("Password must contain an uppercase letter.")
+
+    if not re.search(r"[a-z]", password):
+        raise ValueError("Password must contain a lowercase letter.")
+
+    if not re.search(r"[0-9]", password):
+        raise ValueError("Password must contain a number.")
+
+    if role not in ("Admin", "Employee"):
+        raise ValueError("Invalid user role.")
+
+    return username
 
 
 def get_user_by_id(user_id):
@@ -85,6 +123,8 @@ def get_user_by_username(username):
 
 
 def create_user(username, password, role="Employee"):
+
+    username = validate_user_details(username, password, role)
 
     password_hash = generate_password_hash(password)
 

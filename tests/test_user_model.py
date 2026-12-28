@@ -1,11 +1,14 @@
 
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from app.models.user import (
     User,
     get_user_by_id,
     get_user_by_username,
-    create_user
+    create_user,
+    validate_user_details
 )
 
 
@@ -21,15 +24,10 @@ def test_user_initialization():
 
 # 2. Test correct password
 def test_verify_password_success():
-    user = User(
-        1,
-        "dinesh",
-        "scrypt:32768:8:1$example$invalid_hash",
-        "Admin"
-    )
-
     from werkzeug.security import generate_password_hash
-    user.password_hash = generate_password_hash("TestPassword123")
+
+    password_hash = generate_password_hash("TestPassword123")
+    user = User(1, "dinesh", password_hash, "Admin")
 
     assert user.verify_password("TestPassword123") is True
 
@@ -193,3 +191,97 @@ def test_create_user_default_role(mock_connection):
     connection.commit.assert_called_once()
     cursor.close.assert_called_once()
     connection.close.assert_called_once()
+
+
+# 12. Test valid user details
+def test_validate_user_details_success():
+    username = validate_user_details(
+        "dinesh_123",
+        "StrongPassword123",
+        "Employee"
+    )
+
+    assert username == "dinesh_123"
+
+
+# 13. Test username is stripped
+def test_validate_user_details_strips_username():
+    username = validate_user_details(
+        "  dinesh  ",
+        "StrongPassword123",
+        "Employee"
+    )
+
+    assert username == "dinesh"
+
+
+# 14. Test username too short
+def test_validate_username_too_short():
+    with pytest.raises(ValueError):
+        validate_user_details("ab", "StrongPassword123", "Employee")
+
+
+# 15. Test username too long
+def test_validate_username_too_long():
+    with pytest.raises(ValueError):
+        validate_user_details("a" * 51, "StrongPassword123", "Employee")
+
+
+# 16. Test invalid username characters
+def test_validate_username_invalid_characters():
+    with pytest.raises(ValueError):
+        validate_user_details("dinesh@123", "StrongPassword123", "Employee")
+
+
+# 17. Test non-string username
+def test_validate_username_non_string():
+    with pytest.raises(ValueError):
+        validate_user_details(None, "StrongPassword123", "Employee")
+
+
+# 18. Test short password
+def test_validate_password_too_short():
+    with pytest.raises(ValueError):
+        validate_user_details("dinesh", "Short123", "Employee")
+
+
+# 19. Test password without uppercase
+def test_validate_password_missing_uppercase():
+    with pytest.raises(ValueError):
+        validate_user_details("dinesh", "strongpassword123", "Employee")
+
+
+# 20. Test password without lowercase
+def test_validate_password_missing_lowercase():
+    with pytest.raises(ValueError):
+        validate_user_details("dinesh", "STRONGPASSWORD123", "Employee")
+
+
+# 21. Test password without number
+def test_validate_password_missing_number():
+    with pytest.raises(ValueError):
+        validate_user_details("dinesh", "StrongPasswordABC", "Employee")
+
+
+# 22. Test password too long
+def test_validate_password_too_long():
+    with pytest.raises(ValueError):
+        validate_user_details("dinesh", "A" + "a" * 127 + "1", "Employee")
+
+
+# 23. Test invalid role
+def test_validate_user_invalid_role():
+    with pytest.raises(ValueError):
+        validate_user_details("dinesh", "StrongPassword123", "Manager")
+
+
+# 24. Test non-string password
+def test_validate_password_non_string():
+    with pytest.raises(ValueError):
+        validate_user_details("dinesh", None, "Employee")
+
+
+# 25. Test invalid role type
+def test_validate_user_role_non_string():
+    with pytest.raises(ValueError):
+        validate_user_details("dinesh", "StrongPassword123", None)
