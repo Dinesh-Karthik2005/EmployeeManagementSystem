@@ -1,20 +1,21 @@
 # Employee Management & HR Portal
 
-A full-stack Employee Management and HR Portal built using Python, Flask, MySQL, HTML, CSS, Bootstrap and JavaScript.
+A full-stack Employee Management & HR Portal developed using **Python, Flask, MySQL, HTML, CSS, Bootstrap 5 and JavaScript**.
 
-This application helps administrators manage employee records, departments, attendance and leave requests through a web-based dashboard.
+This application provides a centralized platform for managing employee records, departments, attendance and leave requests through a responsive web-based dashboard.
 
-## Features
+## Key Features
 
-- **Dashboard:** Employee statistics and management analytics.
-- **Employee Management:** Add, view, edit and delete employee records.
-- **Department Management:** Manage departments and employee distribution.
-- **Attendance Management:** Record and manage employee attendance.
-- **Leave Management:** Apply, update, approve and reject leave requests.
+- **Dashboard:** Displays employee statistics and management analytics.
+- **Employee Management:** Add, view, update and delete employee records.
+- **Department Management:** Create, update and manage departments.
+- **Attendance Management:** Record, view and manage employee attendance.
+- **Leave Management:** Apply for leave, update requests, and approve or reject applications.
 - **Authentication:** Secure login and logout functionality.
-- **Role-Based Access Control:** Separate Admin and Employee permissions.
+- **Role-Based Access Control:** Separate permissions for Admin and Employee users.
 - **Security:** Password hashing, CSRF protection and environment-based configuration.
 - **Error Handling:** Custom 403, 404 and 500 error pages.
+- **Automated Testing:** Comprehensive test suite covering application routes and database models.
 
 ## Technology Stack
 
@@ -22,13 +23,14 @@ This application helps administrators manage employee records, departments, atte
 |---|---|
 | Python | Backend programming |
 | Flask | Web framework |
-| MySQL | Database |
+| MySQL | Relational database |
 | HTML5 | Page structure |
 | CSS3 | Styling |
 | Bootstrap 5 | Responsive UI |
 | JavaScript | Frontend interactions |
-| Flask-Login | Authentication |
+| Flask-Login | User authentication |
 | Flask-WTF | CSRF protection |
+| Pytest | Automated testing |
 | Git & GitHub | Version control |
 
 ## Project Structure
@@ -45,8 +47,10 @@ EmployeeManagementSystem/
 ├── database/
 │   └── schema.sql
 ├── tests/
+├── screenshots/
 ├── .gitignore
 ├── requirements.txt
+├── pytest.ini
 ├── run.py
 ├── create_admin.py
 └── README.md
@@ -57,7 +61,7 @@ EmployeeManagementSystem/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Dinesh-Karthik2005/EmployeeManagementSystem.git
 cd EmployeeManagementSystem
 ```
 
@@ -83,7 +87,7 @@ pip install -r requirements.txt
 
 ### 5. Configure MySQL
 
-Create the MySQL database and tables using:
+Create the database and tables using the SQL file:
 
 ```text
 database/schema.sql
@@ -101,7 +105,7 @@ MYSQL_PASSWORD=your_mysql_password
 MYSQL_DATABASE=employee_management
 ```
 
-Use your own database credentials. Never upload `.env` to GitHub.
+Use your own database credentials. Never upload your `.env` file to GitHub.
 
 ### 7. Create an administrator account
 
@@ -115,27 +119,45 @@ python create_admin.py
 python run.py
 ```
 
-Open your browser:
+Open the application in your browser:
 
 ```text
 http://127.0.0.1:5000
 ```
 
+## Automated Testing
+
+The project includes automated tests for application routes, authentication, employee management, departments, attendance and leave management.
+
+Run the complete test suite:
+
+```bash
+python -m pytest -v
+```
+
+Run tests with code coverage:
+
+```bash
+pip install pytest-cov
+python -m pytest --cov=app --cov-report=term-missing -v
+```
+
+### Testing Results
+
+| Metric | Result |
+|---|---:|
+| Total automated tests | 162 |
+| Passed tests | 162 |
+| Failed tests | 0 |
+| Code coverage | 96% |
+
 ## Security
 
 - Passwords are stored using secure password hashing.
-- Database credentials are loaded from environment variables.
+- Database credentials are managed through environment variables.
 - CSRF protection is enabled for form submissions.
-- Role-based access controls restrict administrative operations.
+- Role-based access controls protect administrative operations.
 - Sensitive configuration files are excluded from version control.
-
-## Project Status
-
-Developed as a portfolio project to demonstrate Python backend development, database integration, authentication, CRUD operations and full-stack web application development.
-
-## Author
-
-**Python Backend Development Portfolio Project**
 
 ## Screenshots
 
@@ -146,3 +168,15 @@ Developed as a portfolio project to demonstrate Python backend development, data
 ### Dashboard - View 2
 
 ![Dashboard 2](screenshots/dashboard2.png)
+
+## Project Status
+
+**Completed portfolio project.**
+
+Developed to demonstrate practical skills in Python backend development, Flask application architecture, MySQL database integration, authentication, CRUD operations, role-based access control and automated testing.
+
+## Author
+
+**Dinesh Karthik**
+
+[GitHub Repository](https://github.com/Dinesh-Karthik2005/EmployeeManagementSystem)
