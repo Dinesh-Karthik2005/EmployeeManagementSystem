@@ -1,5 +1,5 @@
 
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, session
 from werkzeug.exceptions import HTTPException
 from datetime import datetime
 import re
@@ -232,7 +232,15 @@ def create_app():
                 ), 503
 
             if user and user.verify_password(password):
+
+                # Clear old session data before authentication
+                session.clear()
+
+                # Enable the configured 30-minute session lifetime
+                session.permanent = True
+
                 login_user(user)
+
                 return redirect(url_for("dashboard"))
 
             return render_template(
@@ -247,6 +255,8 @@ def create_app():
     def logout():
 
         logout_user()
+        session.clear()
+
         return redirect(url_for("login"))
 
     # DASHBOARD
