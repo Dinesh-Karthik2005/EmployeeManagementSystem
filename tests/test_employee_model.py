@@ -1,4 +1,5 @@
 
+import pytest
 from unittest.mock import MagicMock, patch
 
 import mysql.connector
@@ -6,6 +7,8 @@ from mysql.connector import errorcode
 
 from app.models import employee
 
+
+# 1. CREATE TESTS
 
 @patch("app.models.employee.get_db_connection")
 def test_add_employee_success(mock_connection):
@@ -38,18 +41,44 @@ def test_add_employee_duplicate_email(mock_connection):
         errno=errorcode.ER_DUP_ENTRY
     )
 
-    try:
+    with pytest.raises(ValueError, match="already registered"):
         employee.add_employee(
             "John", "Doe", "john@example.com", "9876543210",
             "Developer", 2, "2026-01-01", 30000
         )
-        assert False, "Expected ValueError"
-    except ValueError as error:
-        assert "already registered" in str(error)
 
     cursor.close.assert_called_once()
     connection.close.assert_called_once()
 
+
+@patch("app.models.employee.get_db_connection")
+def test_add_employee_reraises_unexpected_integrity_error(
+    mock_connection
+):
+    connection = MagicMock()
+    cursor = MagicMock()
+    mock_connection.return_value = connection
+    connection.cursor.return_value = cursor
+
+    database_error = mysql.connector.IntegrityError(
+        msg="Unexpected integrity error",
+        errno=9999
+    )
+
+    cursor.execute.side_effect = database_error
+
+    with pytest.raises(mysql.connector.IntegrityError) as exc_info:
+        employee.add_employee(
+            "John", "Doe", "john@example.com", "9876543210",
+            "Developer", 2, "2026-01-01", 30000
+        )
+
+    assert exc_info.value is database_error
+    cursor.close.assert_called_once()
+    connection.close.assert_called_once()
+
+
+# 2. READ TESTS
 
 @patch("app.models.employee.get_db_connection")
 def test_get_all_employees(mock_connection):
@@ -90,6 +119,8 @@ def test_get_employee_by_id(mock_connection):
     connection.close.assert_called_once()
 
 
+# 3. UPDATE TESTS
+
 @patch("app.models.employee.get_db_connection")
 def test_update_employee_success(mock_connection):
     connection = MagicMock()
@@ -123,19 +154,46 @@ def test_update_employee_duplicate_email(mock_connection):
         errno=errorcode.ER_DUP_ENTRY
     )
 
-    try:
+    with pytest.raises(ValueError, match="already registered"):
         employee.update_employee(
             1, "John", "Doe", "john@example.com",
             "9876543210", "Developer", 2,
             "2026-01-01", 35000
         )
-        assert False, "Expected ValueError"
-    except ValueError as error:
-        assert "already registered" in str(error)
 
     cursor.close.assert_called_once()
     connection.close.assert_called_once()
 
+
+@patch("app.models.employee.get_db_connection")
+def test_update_employee_reraises_unexpected_integrity_error(
+    mock_connection
+):
+    connection = MagicMock()
+    cursor = MagicMock()
+    mock_connection.return_value = connection
+    connection.cursor.return_value = cursor
+
+    database_error = mysql.connector.IntegrityError(
+        msg="Unexpected integrity error",
+        errno=9999
+    )
+
+    cursor.execute.side_effect = database_error
+
+    with pytest.raises(mysql.connector.IntegrityError) as exc_info:
+        employee.update_employee(
+            1, "John", "Doe", "john@example.com",
+            "9876543210", "Developer", 2,
+            "2026-01-01", 35000
+        )
+
+    assert exc_info.value is database_error
+    cursor.close.assert_called_once()
+    connection.close.assert_called_once()
+
+
+# 4. DELETE TEST
 
 @patch("app.models.employee.get_db_connection")
 def test_delete_employee(mock_connection):
@@ -153,6 +211,8 @@ def test_delete_employee(mock_connection):
     cursor.close.assert_called_once()
     connection.close.assert_called_once()
 
+
+# 5. DASHBOARD COUNT TESTS
 
 @patch("app.models.employee.get_db_connection")
 def test_get_employee_count(mock_connection):

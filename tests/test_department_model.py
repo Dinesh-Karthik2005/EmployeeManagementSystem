@@ -71,6 +71,31 @@ def test_add_department_duplicate(mock_connection):
     connection.close.assert_called_once()
 
 
+@patch("app.models.department.get_db_connection")
+def test_add_department_reraises_unexpected_integrity_error(
+    mock_connection
+):
+    connection = MagicMock()
+    cursor = MagicMock()
+
+    mock_connection.return_value = connection
+    connection.cursor.return_value = cursor
+
+    database_error = mysql.connector.IntegrityError(
+        msg="Unexpected integrity error",
+        errno=9999
+    )
+
+    cursor.execute.side_effect = database_error
+
+    with pytest.raises(mysql.connector.IntegrityError) as exc_info:
+        department.add_department("Information Technology")
+
+    assert exc_info.value is database_error
+    cursor.close.assert_called_once()
+    connection.close.assert_called_once()
+
+
 # 3. READ TESTS
 
 @patch("app.models.department.get_db_connection")
@@ -156,6 +181,31 @@ def test_update_department_duplicate(mock_connection):
     with pytest.raises(ValueError, match="already exists"):
         department.update_department(1, "Human Resources")
 
+    cursor.close.assert_called_once()
+    connection.close.assert_called_once()
+
+
+@patch("app.models.department.get_db_connection")
+def test_update_department_reraises_unexpected_integrity_error(
+    mock_connection
+):
+    connection = MagicMock()
+    cursor = MagicMock()
+
+    mock_connection.return_value = connection
+    connection.cursor.return_value = cursor
+
+    database_error = mysql.connector.IntegrityError(
+        msg="Unexpected integrity error",
+        errno=9999
+    )
+
+    cursor.execute.side_effect = database_error
+
+    with pytest.raises(mysql.connector.IntegrityError) as exc_info:
+        department.update_department(1, "Human Resources")
+
+    assert exc_info.value is database_error
     cursor.close.assert_called_once()
     connection.close.assert_called_once()
 

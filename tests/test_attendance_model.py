@@ -38,6 +38,13 @@ def test_validate_attendance_invalid_employee():
         )
 
 
+def test_validate_attendance_zero_employee_id():
+    with pytest.raises(ValueError, match="valid employee"):
+        attendance.validate_attendance(
+            "0", "2026-12-26", "09:00", "18:00", "Present"
+        )
+
+
 def test_validate_attendance_missing_date():
     with pytest.raises(ValueError, match="date is required"):
         attendance.validate_attendance(
@@ -49,6 +56,13 @@ def test_validate_attendance_invalid_date():
     with pytest.raises(ValueError, match="valid attendance date"):
         attendance.validate_attendance(
             1, "26-12-2026", "09:00", "18:00", "Present"
+        )
+
+
+def test_validate_attendance_non_date_object():
+    with pytest.raises(ValueError, match="valid attendance date"):
+        attendance.validate_attendance(
+            1, 123, "09:00", "18:00", "Present"
         )
 
 
@@ -155,6 +169,33 @@ def test_mark_attendance_employee_not_found(mock_connection):
             999, "2026-12-26", "09:00", "18:00", "Present"
         )
 
+    cursor.close.assert_called_once()
+    connection.close.assert_called_once()
+
+
+@patch("app.models.attendance.get_db_connection")
+def test_mark_attendance_reraises_unexpected_integrity_error(
+    mock_connection
+):
+    connection = MagicMock()
+    cursor = MagicMock()
+
+    mock_connection.return_value = connection
+    connection.cursor.return_value = cursor
+
+    database_error = mysql.connector.IntegrityError(
+        msg="Unexpected integrity error",
+        errno=9999
+    )
+
+    cursor.execute.side_effect = database_error
+
+    with pytest.raises(mysql.connector.IntegrityError) as exc_info:
+        attendance.mark_attendance(
+            1, "2026-12-26", "09:00", "18:00", "Present"
+        )
+
+    assert exc_info.value is database_error
     cursor.close.assert_called_once()
     connection.close.assert_called_once()
 

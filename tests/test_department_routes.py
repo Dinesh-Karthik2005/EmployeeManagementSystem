@@ -146,7 +146,24 @@ def test_edit_department_empty_name(admin_client, monkeypatch):
     assert b"Department name is required" in response.data
 
 
-# 11. Handle update database error
+# 11. Reject department name exceeding 100 characters while editing
+def test_edit_department_name_too_long(admin_client, monkeypatch):
+    monkeypatch.setattr(
+        app_module,
+        "get_department_by_id",
+        lambda department_id: (department_id, "Finance")
+    )
+
+    response = admin_client.post(
+        "/departments/1/edit",
+        data={"department_name": "A" * 101}
+    )
+
+    assert response.status_code == 200
+    assert b"cannot exceed 100 characters" in response.data
+
+
+# 12. Handle update database error
 def test_edit_department_database_error(admin_client, monkeypatch):
     monkeypatch.setattr(
         app_module,
@@ -170,7 +187,7 @@ def test_edit_department_database_error(admin_client, monkeypatch):
     assert b"Unable to update department" in response.data
 
 
-# 12. Delete department successfully
+# 13. Delete department successfully
 def test_delete_department_success(admin_client, monkeypatch):
     monkeypatch.setattr(
         app_module, "delete_department", lambda department_id: 1
@@ -182,7 +199,7 @@ def test_delete_department_success(admin_client, monkeypatch):
     assert response.location.endswith("/departments")
 
 
-# 13. Handle department deletion error
+# 14. Handle department deletion error
 def test_delete_department_database_error(admin_client, monkeypatch):
     def database_error(department_id):
         raise Exception("Department is in use")

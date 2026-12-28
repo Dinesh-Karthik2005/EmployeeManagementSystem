@@ -37,6 +37,13 @@ def test_validate_leave_invalid_employee():
         )
 
 
+def test_validate_leave_zero_employee_id():
+    with pytest.raises(ValueError, match="valid employee"):
+        leave.validate_leave_details(
+            "0", "2026-12-27", "2026-12-29", "Family function"
+        )
+
+
 def test_validate_leave_missing_dates():
     with pytest.raises(ValueError, match="Both start date and end date"):
         leave.validate_leave_details(
@@ -55,6 +62,13 @@ def test_validate_leave_invalid_end_date():
     with pytest.raises(ValueError, match="valid end date"):
         leave.validate_leave_details(
             1, "2026-12-27", "29-12-2026", "Family function"
+        )
+
+
+def test_validate_leave_non_date_objects():
+    with pytest.raises(ValueError, match="valid leave dates"):
+        leave.validate_leave_details(
+            1, 123, 456, "Family function"
         )
 
 
@@ -141,6 +155,33 @@ def test_add_leave_request_employee_not_found(mock_connection):
             999, "2026-12-27", "2026-12-29", "Family function"
         )
 
+    cursor.close.assert_called_once()
+    connection.close.assert_called_once()
+
+
+@patch("app.models.leave.get_db_connection")
+def test_add_leave_request_reraises_unexpected_integrity_error(
+    mock_connection
+):
+    connection = MagicMock()
+    cursor = MagicMock()
+
+    mock_connection.return_value = connection
+    connection.cursor.return_value = cursor
+
+    database_error = mysql.connector.IntegrityError(
+        msg="Unexpected integrity error",
+        errno=9999
+    )
+
+    cursor.execute.side_effect = database_error
+
+    with pytest.raises(mysql.connector.IntegrityError) as exc_info:
+        leave.add_leave_request(
+            1, "2026-12-27", "2026-12-29", "Family function"
+        )
+
+    assert exc_info.value is database_error
     cursor.close.assert_called_once()
     connection.close.assert_called_once()
 

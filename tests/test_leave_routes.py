@@ -221,6 +221,25 @@ def test_edit_leave_missing_dates(admin_client, monkeypatch):
     assert b"both leave dates" in response.data
 
 
+def test_edit_leave_invalid_dates(admin_client, monkeypatch):
+    monkeypatch.setattr(
+        "app.get_leave_request_by_id",
+        lambda leave_id: leave_record()
+    )
+
+    response = admin_client.post(
+        "/leaves/1/edit",
+        data={
+            "start_date": "invalid-date",
+            "end_date": "2026-12-30",
+            "reason": "Personal work"
+        }
+    )
+
+    assert response.status_code == 200
+    assert b"valid leave dates" in response.data
+
+
 def test_edit_leave_invalid_date_order(admin_client, monkeypatch):
     monkeypatch.setattr(
         "app.get_leave_request_by_id",
