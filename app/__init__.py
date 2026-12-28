@@ -7,7 +7,7 @@ import re
 from flask_login import login_user, logout_user, current_user
 
 from app.config import Config
-from app.extensions import login_manager, csrf
+from app.extensions import login_manager, csrf, limiter
 from app.models.user import get_user_by_id, get_user_by_username
 
 from app.models.employee import (
@@ -57,6 +57,9 @@ def create_app():
 
     # CSRF PROTECTION
     csrf.init_app(app)
+
+    # RATE LIMITING CONFIGURATION
+    limiter.init_app(app)
 
     # FLASK LOGIN CONFIGURATION
     login_manager.init_app(app)
@@ -212,6 +215,7 @@ def create_app():
 
     # LOGIN
     @app.route("/login", methods=["GET", "POST"])
+    @limiter.limit("5 per minute")
     def login():
 
         if current_user.is_authenticated:
